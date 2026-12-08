@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# johdettu tiedostosta ../data/kudekirjasto.json (npm run kuteet)
+src/data/kuteet.json

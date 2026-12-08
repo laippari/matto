@@ -1,0 +1,1014 @@
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url('../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2')
+    format('woff2-variations');
+}
+
+:root {
+  color-scheme: light;
+  /* sama väri kuin näyttämön taustalla (nakyma/nayttamo.ts) */
+  --tausta: #e9e7e2;
+  --muste: #1c2433;
+  --muste-2: rgba(28, 36, 51, 0.66);
+  --muste-3: rgba(28, 36, 51, 0.4);
+  --hento: rgba(28, 36, 51, 0.07);
+  --lasi: rgba(251, 250, 247, 0.78);
+  --lasi-reuna: rgba(255, 255, 255, 0.75);
+  /* mittanauhan keltainen: ainoa tehosteväri, kaikki muu väri tulee kuteista */
+  --mitta: #f3ca4d;
+  --varjo: 0 1px 1px rgba(28, 36, 51, 0.05), 0 14px 34px -8px rgba(28, 36, 51, 0.22);
+  --liike: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --reuna: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tausta);
+  color: var(--muste);
+  font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.25;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+#juuri {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--muste);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ näyttämö */
+
+.sovellus {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.lava {
+  position: absolute;
+  inset: 0;
+}
+
+.lava > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.lava > canvas:active {
+  cursor: grabbing;
+}
+
+.lava > canvas:focus-visible {
+  outline-offset: -5px;
+}
+
+.tasokuva {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.tasokuva canvas {
+  border-radius: 3px;
+  box-shadow: 0 2px 3px rgba(28, 36, 51, 0.2), 0 18px 40px -10px rgba(28, 36, 51, 0.4);
+}
+
+.lasi {
+  background: var(--lasi);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: var(--varjo), inset 0 0 0 1px var(--lasi-reuna);
+}
+
+/* ------------------------------------------------------------ yläreuna */
+
+.yla {
+  position: absolute;
+  inset: 0 0 auto 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--reuna)) calc(env(safe-area-inset-right, 0px) + var(--reuna)) 0
+    calc(env(safe-area-inset-left, 0px) + var(--reuna));
+  pointer-events: none;
+}
+
+.yla > * {
+  pointer-events: auto;
+}
+
+.mitta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mitta > * {
+  pointer-events: auto;
+}
+
+.mitta-nappi {
+  height: 46px;
+  padding: 0 18px 0 12px;
+  border-radius: 23px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 23px;
+  font-weight: 640;
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s var(--liike);
+}
+
+.mitta-nappi:active {
+  transform: scale(0.97);
+}
+
+/* pala mittanauhaa */
+.mitta-nappi::before {
+  content: '';
+  width: 13px;
+  height: 26px;
+  margin-right: 5px;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--muste) 1.5px, transparent 1.5px) 0 4.25px / 6px 6px repeat-y,
+    var(--mitta);
+  box-shadow: inset 0 0 0 1px rgba(28, 36, 51, 0.12);
+}
+
+.mitta-nappi i {
+  font-style: normal;
+  font-weight: 450;
+  font-size: 21px;
+  color: var(--muste-3);
+}
+
+.mitta-nappi small {
+  margin-left: 1px;
+  font-size: 13.5px;
+  font-weight: 520;
+  font-stretch: 90%;
+  color: var(--muste-2);
+  align-self: flex-end;
+  padding-bottom: 12px;
+}
+
+.mitta-nauhat {
+  width: 100%;
+  max-width: 460px;
+  border-radius: 26px;
+  padding: 10px 10px 10px 4px;
+  display: grid;
+  gap: 8px;
+  transform-origin: 60px 0;
+  animation: laskeudu 0.3s var(--liike) both;
+}
+
+.nauha {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nauha-kuvake {
+  flex: none;
+  width: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--muste-2);
+}
+
+.nauha-ikkuna {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--mitta);
+  box-shadow:
+    inset 0 0 0 1px rgba(28, 36, 51, 0.1),
+    inset 0 7px 8px -7px rgba(255, 255, 255, 0.9),
+    inset 0 -8px 10px -8px rgba(133, 88, 0, 0.45);
+}
+
+.nauha-vieritin {
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  container-type: inline-size;
+  touch-action: pan-x;
+  cursor: ew-resize;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+
+.nauha-vieritin::-webkit-scrollbar {
+  display: none;
+}
+
+/* hiirellä vedettäessä rivi seuraa kättä eikä valitse tekstiä */
+.vedossa {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.vedossa * {
+  pointer-events: none;
+}
+
+.nauha-vieritin:focus-visible {
+  outline-offset: -3px;
+  border-radius: 16px;
+}
+
+/* asteikko: viiva sentin, viiden ja kymmenen sentin välein (6 px = 1 cm) */
+.nauha-rata {
+  position: relative;
+  height: 100%;
+  background:
+    linear-gradient(90deg, var(--muste) 1.5px, transparent 1.5px) calc(50cqw - 0.75px) 0 / 60px 17px repeat-x,
+    linear-gradient(90deg, var(--muste) 1.5px, transparent 1.5px) calc(50cqw + 29.25px) 0 / 60px 12px repeat-x,
+    linear-gradient(90deg, rgba(28, 36, 51, 0.6) 1px, transparent 1px) calc(50cqw - 0.5px) 0 / 6px 7px repeat-x;
+}
+
+.nauha-rata i {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: center;
+}
+
+.nauha-rata span {
+  position: absolute;
+  top: 23px;
+  transform: translateX(-50%);
+  font-size: 17px;
+  font-weight: 700;
+  font-stretch: 76%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* osoitin: kolmio ja lyhyt viiva asteikon kohdalla, luku jää näkyviin sen alle */
+.nauha-osoitin {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 0;
+  pointer-events: none;
+}
+
+.nauha-osoitin::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1.5px;
+  width: 3px;
+  height: 19px;
+  border-radius: 0 0 1.5px 1.5px;
+  background: var(--muste);
+}
+
+.nauha-osoitin::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -7px;
+  border: 7px solid transparent;
+  border-top: 9px solid var(--muste);
+  border-bottom: 0;
+}
+
+.nakymat {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + var(--reuna));
+  right: calc(env(safe-area-inset-right, 0px) + var(--reuna));
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 23px;
+}
+
+.nakymat button {
+  width: 42px;
+  height: 38px;
+  border-radius: 19px;
+  display: grid;
+  place-items: center;
+  color: var(--muste-2);
+  transition:
+    background 0.25s var(--liike),
+    color 0.25s var(--liike);
+}
+
+.nakymat button[aria-pressed='true'] {
+  background: var(--muste);
+  color: #fff;
+}
+
+.nakymat button:focus-visible {
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------ alareuna */
+
+.ala {
+  position: absolute;
+  inset: auto 0 0 0;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 calc(env(safe-area-inset-right, 0px) + var(--reuna)) calc(env(safe-area-inset-bottom, 0px) + var(--reuna))
+    calc(env(safe-area-inset-left, 0px) + var(--reuna));
+  pointer-events: none;
+}
+
+.ala > * {
+  pointer-events: auto;
+}
+
+.kaista {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.kaista > * {
+  pointer-events: auto;
+}
+
+/* muunnelmat */
+
+.muunnelmat {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.noppa {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s var(--liike);
+}
+
+.noppa:active {
+  transform: scale(0.92);
+}
+
+.noppa span {
+  display: grid;
+}
+
+.pyorahdys {
+  animation: pyorahdys 0.55s var(--liike);
+}
+
+.muunnelmat-vieritin {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 14px 22px 10px 12px;
+  margin-right: calc(-1 * var(--reuna));
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 30px), transparent);
+}
+
+.muunnelmat-vieritin::-webkit-scrollbar {
+  display: none;
+}
+
+.pieni {
+  flex: none;
+  position: relative;
+  line-height: 0;
+  border-radius: 3px;
+  box-shadow: 0 1px 1.5px rgba(28, 36, 51, 0.28), 0 8px 14px -5px rgba(28, 36, 51, 0.4);
+  transition: transform 0.3s var(--liike);
+}
+
+.pieni canvas {
+  display: block;
+  border-radius: 3px;
+}
+
+/* hapsut */
+.pieni::before,
+.pieni::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--loimi) 0 1.5px, transparent 1.5px 3.5px);
+  filter: drop-shadow(0 0.5px 0 rgba(28, 36, 51, 0.35));
+}
+
+.pieni::before {
+  bottom: 100%;
+}
+
+.pieni::after {
+  top: 100%;
+}
+
+.pieni[aria-checked='true'] {
+  transform: translateY(-5px);
+  outline: 2.5px solid var(--muste);
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+
+.pieni:focus-visible {
+  outline: 2.5px solid var(--muste);
+  outline-offset: 5px;
+}
+
+/* kuteen tiedot */
+
+.kurkistus {
+  width: 100%;
+  border-radius: 30px;
+  padding: 8px 8px 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kurkistus > .kera {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.kurkistus-teksti {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.kurkistus-teksti strong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 16.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.kurkistus-teksti b {
+  flex: 0 1 auto;
+  font-weight: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kurkistus-teksti em {
+  flex: 1 10 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 480;
+  color: var(--muste-2);
+}
+
+.kurkistus-teksti span {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muste-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pyorea {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hento);
+  transition: transform 0.2s var(--liike);
+}
+
+.pyorea:active {
+  transform: scale(0.92);
+}
+
+/* loimen värit */
+
+.loimet {
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 28px;
+}
+
+.loimet button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s var(--liike);
+}
+
+.loimet button:active {
+  transform: scale(0.9);
+}
+
+.loimet button[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--muste);
+}
+
+/* telakka */
+
+.telakka {
+  border-radius: 34px;
+  padding: 8px;
+}
+
+.telakka-rivi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+}
+
+.loimi-nappi {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hento);
+  transition: transform 0.2s var(--liike);
+}
+
+.loimi-nappi:active {
+  transform: scale(0.92);
+}
+
+.loimi-nappi[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--muste);
+}
+
+.valitut {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.valitut.taynna {
+  animation: tarina 0.4s;
+}
+
+.valittu {
+  flex: 0 1 50px;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 3px;
+  border-radius: 50%;
+  display: grid;
+  animation: ponnahdus 0.4s var(--liike) both;
+  transition: transform 0.2s var(--liike);
+}
+
+.valittu:active {
+  transform: scale(0.92);
+}
+
+.valittu .kera {
+  width: 100%;
+  height: 100%;
+}
+
+.valittu[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2.5px var(--muste);
+  padding: 6px;
+}
+
+.lisaa {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--muste);
+  color: #fff;
+  transition: transform 0.35s var(--liike);
+}
+
+.lisaa:focus-visible {
+  outline-offset: 3px;
+}
+
+.telakka.auki .lisaa {
+  transform: rotate(45deg);
+}
+
+.lisaa.kutsu {
+  animation: kutsu 1.9s ease-out infinite;
+}
+
+/* kudehylly */
+
+.hylly-kehys {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.36s var(--liike);
+}
+
+.telakka.auki .hylly-kehys {
+  grid-template-rows: 1fr;
+}
+
+.hylly-kehys > div {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+
+.hylly {
+  position: relative;
+  padding-top: 10px;
+}
+
+.lajit {
+  display: flex;
+  gap: 2px;
+}
+
+.lajit button {
+  flex: 1;
+  height: 38px;
+  border-radius: 19px;
+  font-size: 15px;
+  font-weight: 560;
+  font-stretch: 92%;
+  color: var(--muste-2);
+  transition:
+    background 0.25s var(--liike),
+    color 0.25s var(--liike);
+}
+
+.lajit button[aria-selected='true'] {
+  background: var(--muste);
+  color: #fff;
+}
+
+.hylly-vieritin {
+  margin: 6px -8px 0;
+  padding: 2px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.hylly-vieritin::-webkit-scrollbar {
+  display: none;
+}
+
+.hylly-ruudukko {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rivit), 50px);
+  grid-auto-columns: 50px;
+  width: max-content;
+}
+
+.kerapaikka {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.kerapaikka .kera {
+  width: 42px;
+  height: 42px;
+  transition: transform 0.3s var(--liike);
+}
+
+.kerapaikka:active .kera {
+  transform: scale(0.9);
+}
+
+.kerapaikka[aria-pressed='true'] .kera {
+  transform: scale(0.76);
+}
+
+.kerapaikka::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 2.5px solid var(--muste);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.2s,
+    transform 0.3s var(--liike);
+}
+
+.kerapaikka[aria-pressed='true']::after {
+  opacity: 1;
+  transform: none;
+}
+
+.kerapaikka:focus-visible {
+  outline-offset: -1px;
+}
+
+.kirjo {
+  position: relative;
+  height: 24px;
+  margin: 2px 2px -2px;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.kirjo.tyhja {
+  height: 6px;
+}
+
+.kirjo-nauha {
+  position: absolute;
+  inset: 9px 0 auto 0;
+  height: 6px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 0.5px rgba(28, 36, 51, 0.25);
+}
+
+.kirjo-ikkuna {
+  position: absolute;
+  top: 5px;
+  height: 14px;
+  min-width: 16px;
+  border-radius: 7px;
+  border: 2px solid var(--muste);
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 5px rgba(28, 36, 51, 0.25);
+}
+
+.kuteen-nimi {
+  position: absolute;
+  z-index: 2;
+  max-width: calc(100% - 4px);
+  padding: 6px 12px 7px;
+  border-radius: 15px;
+  background: var(--muste);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 540;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% + 3px));
+  animation: nimi 1.9s both;
+}
+
+/* ------------------------------------------------------------ kerä */
+
+.kera {
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px -1px rgba(28, 36, 51, 0.35);
+  /* yksivärisen kuteen langat erottuvat tummemmalla ja vaaleammalla sävyllä */
+  --k1: color-mix(in oklab, var(--k0) 80%, #000);
+  --k2: color-mix(in oklab, var(--k0) 84%, #fff);
+  --k3: color-mix(in oklab, var(--k0) 93%, #000);
+}
+
+#kera .k0 {
+  fill: var(--k0);
+}
+
+#kera .k1 {
+  stroke: var(--k1);
+}
+
+#kera .k2 {
+  stroke: var(--k2);
+}
+
+#kera .v3,
+#kera .v0 {
+  fill: var(--k3);
+  stroke: var(--k1);
+  stroke-width: 0.8;
+}
+
+#kera .v0 {
+  fill: var(--k0);
+}
+
+/* ------------------------------------------------------------ liike */
+
+.nousu {
+  animation: nousu 0.34s var(--liike) both;
+}
+
+@keyframes nousu {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes laskeudu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes ponnahdus {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes pyorahdys {
+  from {
+    transform: rotate(-220deg) scale(0.6);
+  }
+}
+
+@keyframes tarina {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes kutsu {
+  from {
+    box-shadow: 0 0 0 0 rgba(28, 36, 51, 0.4);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 12px rgba(28, 36, 51, 0);
+  }
+}
+
+@keyframes nimi {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 9px));
+  }
+  9%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% + 3px));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 3px));
+  }
+}
+
+@media (hover: hover) {
+  .nakymat button:not([aria-pressed='true']):hover,
+  .lajit button:not([aria-selected='true']):hover {
+    background: var(--hento);
+    color: var(--muste);
+  }
+
+  .kerapaikka:hover .kera {
+    transform: scale(1.08);
+  }
+
+  .kerapaikka[aria-pressed='true']:hover .kera {
+    transform: scale(0.8);
+  }
+
+  .pieni:not([aria-checked='true']):hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* ------------------------------------------------------------ matala vaakanäyttö */
+
+/* Puhelin kyljellään: valinnat siirtyvät oikeaan reunaan ja matto saa koko
+   vasemman puolen. Sama ehto on App.tsx:ssä (MATALA). */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ala {
+    inset: auto 0 0 auto;
+    width: min(430px, 52%);
+    max-width: none;
+    margin: 0;
+  }
+
+  .mitta-nauhat {
+    max-width: min(460px, calc(100vw - min(430px, 52vw) - 2 * var(--reuna)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
