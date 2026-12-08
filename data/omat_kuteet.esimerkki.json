@@ -1,0 +1,17 @@
+[
+ {
+  "id": "oma-mummon-lakanat",
+  "nimi": "Mummon lakanat, sinivalkoinen raita",
+  "tyyppi": "kangaskude",
+  "materiaali": "puuvilla",
+  "paino_kg": 1.2,
+  "kuvat": ["data/omat_kuvat/mummon-lakanat.jpg"],
+  "kuvaus": "Leikattu vanhoista lakanoista, n. 3 cm leveä."
+ },
+ {
+  "id": "oma-musta-trikoo",
+  "nimi": "Musta trikoo (ilman kuvaa)",
+  "tyyppi": "trikookude",
+  "paletti": [{"hex": "#1c1c1e", "osuus": 1.0}]
+ }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+# HTTP-välimuisti ja ladatut kauppojen kuvat: ei versionhallintaan
+.valimuisti/
+data/kuvat/

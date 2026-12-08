@@ -1,0 +1,6 @@
+{
+ "_ohje": "Avaimena kuteen id kudekirjastosta. Annetut kentät korvaavat tuodut arvot, esim. paletti, jos automaattinen värianalyysi meni pieleen.",
+ "lankava-lankava-lilli-ontelokude-rulla-550": {
+  "paletti": [{"hex": "#efe9dc", "osuus": 0.8}, {"hex": "#d8cfbd", "osuus": 0.2}]
+ }
+}
