@@ -149,8 +149,6 @@ def hae(hakija: Hakija, loki=print) -> list[Kude]:
         huomiot = []
         if any("ai-edited" in k for k in kuvat):
             huomiot.append("Tuotekuva on tekoälyllä muokattu: värisävy voi poiketa todellisesta.")
-        if _tuoteperhe(otsikko) == "Venla":
-            huomiot.append("Kuvassa voi näkyä rullan etiketti: paletissa voi olla etiketin värejä.")
         kude = Kude(
             id=f"{KAUPPA}-{tid}",
             kauppa=KAUPPA,

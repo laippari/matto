@@ -107,6 +107,9 @@ class Kude:
     kuvaus: str | None = None
     kuvat: list[Kuva] = field(default_factory=list)
     paletti: list[Varisavy] = field(default_factory=list)
+    # Monikude = pakkaus, jossa on useita erivärisiä kuteita (lajitelma, paali).
+    # Pidetään kirjastossa tallessa, mutta suunnittelutyökalu ei tarjoa niitä.
+    monikude: bool = False
     huomiot: list[str] = field(default_factory=list)
     haettu: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
@@ -119,10 +122,10 @@ TYYPIT = [
     ("pirta", "tyovaline"),
     ("trikoo", "trikookude"),
     ("ontelo", "ontelokude"),
+    ("loimi", "loimi"),  # ennen poppanaa: "poppanaloimi" on loimi
+    ("kalalanka", "loimi"),
     ("poppana", "poppanakude"),
     ("punos", "punoskude"),
-    ("loimi", "loimi"),
-    ("kalalanka", "loimi"),
     ("kude", "kude"),
     ("lanka", "lanka"),
     ("naru", "lanka"),
@@ -157,3 +160,16 @@ def siisti(teksti: str | None) -> str | None:
         return None
     t = re.sub(r"\s+", " ", teksti).strip()
     return t or None
+
+
+_MONIKUDE_NIMI = re.compile(r"lajitelma|matonkudepaali|sävyisiä|sateenkaar|värejä|\d\s*vyyhtiä", re.I)
+_MONIKUDE_KUVAUS = re.compile(r"värejä ei voi valita|värit vaihtelevat", re.I)
+
+
+def on_monikude(kude: dict) -> bool:
+    """Tunnistaa pakkaukset, joissa on useita erivärisiä kuteita."""
+    if "Värilajitelmat" in (kude.get("kategoriat") or []):
+        return True
+    if _MONIKUDE_NIMI.search(kude.get("nimi") or ""):
+        return True
+    return bool(_MONIKUDE_KUVAUS.search(kude.get("kuvaus") or ""))

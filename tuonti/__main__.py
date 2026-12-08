@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from . import lankava, satoor, taito, varit
-from .yhteinen import JUURI, Hakija
+from .yhteinen import JUURI, Hakija, on_monikude
 
 KAUPAT = {
     "satoor": ("Kudekauppa Satoor", "https://www.kudekauppa.fi", satoor.hae),
@@ -36,6 +36,11 @@ KUVAT = JUURI / "data" / "kuvat"
 
 
 KUVAN_MAKSIMI = 800  # px; riittää värianalyysiin ja esikatseluun
+
+# Tuoteperheet, joiden kuvissa on aina etiketti, vaikka sitä ei tunnistettaisi
+# tilastollisesti (Satoorin Venla-rullien etiketin väri vaihtelee kuvittain).
+ETIKETTIPERHEET = {("satoor", "Venla")}
+ETIKETTIKAISTA = (0.06, 0.28)  # osuus kohteen korkeudesta, jossa kude näkyy
 
 
 def _lataa_kuva(hakija: Hakija, kude_id: str, url: str) -> Path:
@@ -77,11 +82,13 @@ def _kasittele_kuvat(hakija: Hakija, kuteet: list[dict], loki) -> None:
         if n % 50 == 0:
             loki(f"  kuvia käsitelty {n}/{len(kuteet)}")
 
-    # Tuoteperheittäin: poistetaan kaikissa värivaihtoehdoissa toistuvat
-    # pakkauksen värit (esim. rullan paperietiketti).
+    # Tuoteperheittäin: väri, joka toistuu kaikissa värivaihtoehdoissa, on
+    # pakkauksen (esim. rullan paperietiketin) eikä kuteen väri. Sellaisen
+    # perheen paletit lasketaan uudelleen pelkästä rullan yläosasta, jossa
+    # kude näkyy etiketin yläpuolella.
     perheet: dict[tuple, list[dict]] = {}
     for k in kuteet:
-        if k.get("tuote") and k["paletti"]:
+        if k.get("tuote") and k["paletti"] and k["kuvat"] and k["kuvat"][0].get("tiedosto"):
             perheet.setdefault((k["kauppa"], k["tuote"]), []).append(k)
     kaupan_pakkaus: dict[str, list[str]] = {}
     for (kauppa, tuote), jasenet in perheet.items():
@@ -90,20 +97,28 @@ def _kasittele_kuvat(hakija: Hakija, kuteet: list[dict], loki) -> None:
         for k in jasenet:
             kuvittain.setdefault(k["kuvat"][0]["url"] or k["id"], []).append(k)
         ryhmat = list(kuvittain.values())
-        siivotut, pakkaus = varit.poista_pakkausvarit([r[0]["paletti"] for r in ryhmat])
-        if pakkaus:
-            loki(f"  {tuote}: pakkauksen värit {', '.join(pakkaus)} poistettu")
-            kaupan_pakkaus.setdefault(kauppa, []).extend(pakkaus)
-        for ryhma, p in zip(ryhmat, siivotut):
+        _, pakkaus = varit.poista_pakkausvarit([r[0]["paletti"] for r in ryhmat])
+        if not pakkaus and (kauppa, tuote) not in ETIKETTIPERHEET:
+            continue
+        loki(f"  {tuote}: etiketti tunnistettu, paletit lasketaan rullan yläosasta")
+        kaupan_pakkaus.setdefault(kauppa, []).extend(pakkaus)
+        for ryhma in ryhmat:
+            try:
+                p = varit.paletti(JUURI / ryhma[0]["kuvat"][0]["tiedosto"], kaista=ETIKETTIKAISTA)
+            except Exception as e:
+                loki(f"  kuva epäonnistui ({ryhma[0]['id']}): {e}")
+                continue
             for k in ryhma:
                 k["paletti"] = p
 
-    # Toinen kierros: saman kaupan muista tuoteperheistä tunnistetut
-    # pakkausvärit (sama etikettipaperi eri tuotteissa) myös pieniin perheisiin.
+    # Pienet perheet, joista etikettiä ei voi tunnistaa tilastollisesti: saman
+    # kaupan muista perheistä tunnistetut pakkausvärit poistetaan paletista.
+    kasitellyt = {avain for avain, jasenet in perheet.items()
+                  if avain in ETIKETTIPERHEET or len({k["kuvat"][0]["url"] for k in jasenet}) >= 4}
     for kauppa, hexit in kaupan_pakkaus.items():
         labit = [varit._hex_lab(h) for h in hexit]
         for k in kuteet:
-            if k["kauppa"] == kauppa and k.get("tuote") and k["paletti"]:
+            if k["kauppa"] == kauppa and k.get("tuote") and k["paletti"] and (kauppa, k["tuote"]) not in kasitellyt:
                 k["paletti"] = varit.poista_varit(k["paletti"], labit)
 
 
@@ -176,7 +191,12 @@ def main(argv: list[str] | None = None) -> int:
                 loki(f"  korjaus: tuntematon id {kid}")
                 continue
             tunnetut[kid].update(muutokset)
-            tunnetut[kid].setdefault("huomiot", []).append("Tietoja korjattu käsin (data/korjaukset.json).")
+            huomio = "Tietoja korjattu käsin (data/korjaukset.json)."
+            if huomio not in tunnetut[kid].setdefault("huomiot", []):
+                tunnetut[kid]["huomiot"].append(huomio)
+
+    for k in kuteet:
+        k["monikude"] = bool(k.get("monikude")) or on_monikude(k)
 
     kirjasto = {
         "paivitetty": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -191,7 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     for k in kuteet:
         yhteenveto.setdefault(k["kauppa"], {}).setdefault(k["tyyppi"], 0)
         yhteenveto[k["kauppa"]][k["tyyppi"]] += 1
-    loki(f"\nKirjoitettu {KIRJASTO.relative_to(JUURI)}: {len(kuteet)} kudetta/loimea")
+    loki(f"\nKirjoitettu {KIRJASTO.relative_to(JUURI)}: {len(kuteet)} kudetta/loimea, "
+         f"joista {sum(1 for k in kuteet if k['monikude'])} monikudepakkausta")
     for kauppa, tyypit in yhteenveto.items():
         loki(f"  {kauppa}: " + ", ".join(f"{t} {n}" for t, n in sorted(tyypit.items())))
     loki(f"Verkosta {hakija.haettu_verkosta} hakua, välimuistista {hakija.valimuistista}.")

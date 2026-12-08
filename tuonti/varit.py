@@ -99,7 +99,10 @@ def _maski_tausta(lab: np.ndarray, kynnys: float = 14.0) -> np.ndarray:
     return ~tausta
 
 
-def paletti(polku: str | Path, k: int = 6, yhdista_de: float = 10.0, min_osuus: float = 0.03) -> list[dict]:
+def paletti(polku: str | Path, k: int = 6, yhdista_de: float = 10.0, min_osuus: float = 0.03,
+            kaista: tuple[float, float] | None = None) -> list[dict]:
+    """Kuvan väripaletti. `kaista` rajaa analyysin kohteen korkeuden osaan
+    (0 = yläreuna, 1 = alareuna), esim. (0, 0.3) rullan etiketin yläpuolelle."""
     kuva = Image.open(polku)
     kuva = ImageOps.exif_transpose(kuva)
     if kuva.mode in ("RGBA", "LA", "P"):
@@ -118,6 +121,21 @@ def paletti(polku: str | Path, k: int = 6, yhdista_de: float = 10.0, min_osuus: 
         pikselit = lab[h // 4: 3 * h // 4, w // 4: 3 * w // 4].reshape(-1, 3)
     else:
         pikselit = lab[maski]
+        if kaista is not None:
+            # Kaista kohteen sisältä ilman taustamaskia, jotta myös taustan
+            # värinen (valkoinen) kude tulee mukaan. Sivuilta jätetään reunat
+            # pois, koska pyöreän rullan kulmissa näkyy taustaa.
+            rivit = np.where(maski.any(axis=1))[0]
+            sarakkeet = np.where(maski.any(axis=0))[0]
+            y0, y1 = int(rivit[0]), int(rivit[-1]) + 1
+            x0, x1 = int(sarakkeet[0]), int(sarakkeet[-1]) + 1
+            a = y0 + int((y1 - y0) * kaista[0])
+            b = max(a + 1, y0 + int((y1 - y0) * kaista[1]))
+            xa = x0 + int((x1 - x0) * 0.22)
+            xb = max(xa + 1, x1 - int((x1 - x0) * 0.22))
+            rajattu = lab[a:b, xa:xb].reshape(-1, 3)
+            if len(rajattu) >= 50:
+                pikselit = rajattu
 
     keskukset, nimio = _kmeans(pikselit, k)
     maarat = np.bincount(nimio, minlength=len(keskukset)).astype(float)

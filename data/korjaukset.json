@@ -1,6 +1,83 @@
 {
- "_ohje": "Avaimena kuteen id kudekirjastosta. Annetut kentät korvaavat tuodut arvot, esim. paletti, jos automaattinen värianalyysi meni pieleen.",
- "lankava-lankava-lilli-ontelokude-rulla-550": {
-  "paletti": [{"hex": "#efe9dc", "osuus": 0.8}, {"hex": "#d8cfbd", "osuus": 0.2}]
+ "_ohje": "Avaimena kuteen id kudekirjastosta. Annetut kentät korvaavat tuodut arvot, esim. paletti, jos automaattinen värianalyysi meni pieleen, tai monikude: true, jos pakkauksessa on useita erivärisiä kuteita.",
+ "satoor-27259060": {
+  "paletti": [
+   {
+    "hex": "#b78a84",
+    "osuus": 0.829
+   },
+   {
+    "hex": "#8f6760",
+    "osuus": 0.128
+   },
+   {
+    "hex": "#714d45",
+    "osuus": 0.044
+   }
+  ]
+ },
+ "satoor-27259069": {
+  "paletti": [
+   {
+    "hex": "#f4a89c",
+    "osuus": 0.53
+   },
+   {
+    "hex": "#d2887b",
+    "osuus": 0.417
+   },
+   {
+    "hex": "#995b4d",
+    "osuus": 0.054
+   }
+  ]
+ },
+ "satoor-27259070": {
+  "paletti": [
+   {
+    "hex": "#ddb1a5",
+    "osuus": 0.852
+   },
+   {
+    "hex": "#bc8c7e",
+    "osuus": 0.148
+   }
+  ]
+ },
+ "satoor-27259063": {
+  "paletti": [
+   {
+    "hex": "#c7b4bd",
+    "osuus": 0.779
+   },
+   {
+    "hex": "#e0d1d9",
+    "osuus": 0.221
+   }
+  ]
+ },
+ "satoor-27259066": {
+  "paletti": [
+   {
+    "hex": "#c7b4bd",
+    "osuus": 0.779
+   },
+   {
+    "hex": "#e0d1d9",
+    "osuus": 0.221
+   }
+  ]
+ },
+ "satoor-27210516": {
+  "paletti": [
+   {
+    "hex": "#efe7c6",
+    "osuus": 0.6
+   },
+   {
+    "hex": "#d6c8a4",
+    "osuus": 0.4
+   }
+  ]
  }
 }
